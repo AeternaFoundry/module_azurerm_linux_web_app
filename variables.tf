@@ -269,6 +269,11 @@ Optional:
         - name (required)
         - share_name (required)
         - type (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -582,6 +587,1029 @@ EOT
       share_name   = string
       type         = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        can(regex("^[0-9a-zA-Z-]{1,60}$", v.name))
+      )
+    ])
+    error_message = "[from validate.WebAppName: must match ^[0-9a-zA-Z-]{1,60}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        length(v.resource_group_name) <= 90
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: invalid when len(value) > 90]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        !endswith(v.resource_group_name, ".")
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must not end with \".\"]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        length(v.resource_group_name) != 0
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.allowed_external_redirect_urls == null || (alltrue([for x in v.auth_settings.allowed_external_redirect_urls : length(x) > 0])))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.default_provider == null || (contains(["AzureActiveDirectory", "Facebook", "Github", "Google", "MicrosoftAccount", "Twitter"], v.auth_settings.default_provider)))
+      )
+    ])
+    error_message = "must be one of: AzureActiveDirectory, Facebook, Github, Google, MicrosoftAccount, Twitter"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.unauthenticated_client_action == null || (contains(["AllowAnonymous", "RedirectToLoginPage"], v.auth_settings.unauthenticated_client_action)))
+      )
+    ])
+    error_message = "must be one of: AllowAnonymous, RedirectToLoginPage"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.active_directory == null || (length(v.auth_settings.active_directory.client_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.active_directory == null || (v.auth_settings.active_directory.client_secret == null || (length(v.auth_settings.active_directory.client_secret) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.active_directory == null || (v.auth_settings.active_directory.client_secret_setting_name == null || (length(v.auth_settings.active_directory.client_secret_setting_name) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.facebook == null || (length(v.auth_settings.facebook.app_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.facebook == null || (v.auth_settings.facebook.app_secret == null || (length(v.auth_settings.facebook.app_secret) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.facebook == null || (v.auth_settings.facebook.app_secret_setting_name == null || (length(v.auth_settings.facebook.app_secret_setting_name) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.google == null || (length(v.auth_settings.google.client_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.google == null || (v.auth_settings.google.client_secret == null || (length(v.auth_settings.google.client_secret) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.google == null || (v.auth_settings.google.client_secret_setting_name == null || (length(v.auth_settings.google.client_secret_setting_name) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.microsoft == null || (length(v.auth_settings.microsoft.client_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.microsoft == null || (v.auth_settings.microsoft.client_secret == null || (length(v.auth_settings.microsoft.client_secret) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings == null || (v.auth_settings.microsoft == null || (v.auth_settings.microsoft.client_secret_setting_name == null || (length(v.auth_settings.microsoft.client_secret_setting_name) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.runtime_version == null || (length(v.auth_settings_v2.runtime_version) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.config_file_path == null || (length(v.auth_settings_v2.config_file_path) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.unauthenticated_action == null || (contains(["AllowAnonymous", "RedirectToLoginPage", "Return401", "Return403"], v.auth_settings_v2.unauthenticated_action)))
+      )
+    ])
+    error_message = "must be one of: AllowAnonymous, RedirectToLoginPage, Return401, Return403"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.apple_v2 == null || (length(v.auth_settings_v2.apple_v2.client_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.apple_v2 == null || (length(v.auth_settings_v2.apple_v2.client_secret_setting_name) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.active_directory_v2 == null || (length(v.auth_settings_v2.active_directory_v2.client_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.active_directory_v2 == null || (v.auth_settings_v2.active_directory_v2.client_secret_setting_name == null || (length(v.auth_settings_v2.active_directory_v2.client_secret_setting_name) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.active_directory_v2 == null || (v.auth_settings_v2.active_directory_v2.client_secret_certificate_thumbprint == null || (length(v.auth_settings_v2.active_directory_v2.client_secret_certificate_thumbprint) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.active_directory_v2 == null || (v.auth_settings_v2.active_directory_v2.jwt_allowed_groups == null || (alltrue([for x in v.auth_settings_v2.active_directory_v2.jwt_allowed_groups : length(x) > 0]))))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.active_directory_v2 == null || (v.auth_settings_v2.active_directory_v2.jwt_allowed_client_applications == null || (alltrue([for x in v.auth_settings_v2.active_directory_v2.jwt_allowed_client_applications : length(x) > 0]))))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.active_directory_v2 == null || (v.auth_settings_v2.active_directory_v2.allowed_groups == null || (alltrue([for x in v.auth_settings_v2.active_directory_v2.allowed_groups : length(x) > 0]))))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.active_directory_v2 == null || (v.auth_settings_v2.active_directory_v2.allowed_identities == null || (alltrue([for x in v.auth_settings_v2.active_directory_v2.allowed_identities : length(x) > 0]))))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.active_directory_v2 == null || (v.auth_settings_v2.active_directory_v2.allowed_applications == null || (alltrue([for x in v.auth_settings_v2.active_directory_v2.allowed_applications : length(x) > 0]))))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.azure_static_web_app_v2 == null || (length(v.auth_settings_v2.azure_static_web_app_v2.client_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.custom_oidc_v2 == null || alltrue([for item in v.auth_settings_v2.custom_oidc_v2 : (length(item.name) > 0)]))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.custom_oidc_v2 == null || alltrue([for item in v.auth_settings_v2.custom_oidc_v2 : (length(item.client_id) > 0)]))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.custom_oidc_v2 == null || alltrue([for item in v.auth_settings_v2.custom_oidc_v2 : (item.name_claim_type == null || (length(item.name_claim_type) > 0))]))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.custom_oidc_v2 == null || alltrue([for item in v.auth_settings_v2.custom_oidc_v2 : (item.scopes == null || (alltrue([for x in item.scopes : length(x) > 0])))]))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.facebook_v2 == null || (length(v.auth_settings_v2.facebook_v2.app_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.facebook_v2 == null || (length(v.auth_settings_v2.facebook_v2.app_secret_setting_name) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.facebook_v2 == null || (v.auth_settings_v2.facebook_v2.graph_api_version == null || (length(v.auth_settings_v2.facebook_v2.graph_api_version) > 0)))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.google_v2 == null || (length(v.auth_settings_v2.google_v2.client_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.google_v2 == null || (length(v.auth_settings_v2.google_v2.client_secret_setting_name) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.google_v2 == null || (v.auth_settings_v2.google_v2.allowed_audiences == null || (alltrue([for x in v.auth_settings_v2.google_v2.allowed_audiences : length(x) > 0]))))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.google_v2 == null || (v.auth_settings_v2.google_v2.login_scopes == null || (alltrue([for x in v.auth_settings_v2.google_v2.login_scopes : length(x) > 0]))))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.microsoft_v2 == null || (length(v.auth_settings_v2.microsoft_v2.client_id) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.microsoft_v2 == null || (length(v.auth_settings_v2.microsoft_v2.client_secret_setting_name) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.microsoft_v2 == null || (v.auth_settings_v2.microsoft_v2.allowed_audiences == null || (alltrue([for x in v.auth_settings_v2.microsoft_v2.allowed_audiences : length(x) > 0]))))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.login.token_refresh_extension_time == null || (v.auth_settings_v2.login.token_refresh_extension_time >= 0))
+      )
+    ])
+    error_message = "must be at least 0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.login.token_store_path == null || (length(v.auth_settings_v2.login.token_store_path) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.login.token_store_sas_setting_name == null || (length(v.auth_settings_v2.login.token_store_sas_setting_name) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.login.allowed_external_redirect_urls == null || (alltrue([for x in v.auth_settings_v2.login.allowed_external_redirect_urls : length(x) > 0])))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.login.cookie_expiration_convention == null || (contains(["FixedTime", "IdentityProviderDerived"], v.auth_settings_v2.login.cookie_expiration_convention)))
+      )
+    ])
+    error_message = "must be one of: FixedTime, IdentityProviderDerived"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.login.cookie_expiration_time == null || (can(regex("^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$", v.auth_settings_v2.login.cookie_expiration_time))))
+      )
+    ])
+    error_message = "[from validate.TimeInterval: must match ^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.login.nonce_expiration_time == null || (can(regex("^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$", v.auth_settings_v2.login.nonce_expiration_time))))
+      )
+    ])
+    error_message = "[from validate.TimeInterval: must match ^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.http_route_api_prefix == null || (length(v.auth_settings_v2.http_route_api_prefix) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.forward_proxy_convention == null || (contains(["Custom", "NoProxy", "Standard"], v.auth_settings_v2.forward_proxy_convention)))
+      )
+    ])
+    error_message = "must be one of: Custom, NoProxy, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.forward_proxy_custom_host_header_name == null || (length(v.auth_settings_v2.forward_proxy_custom_host_header_name) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.auth_settings_v2 == null || (v.auth_settings_v2.forward_proxy_custom_scheme_header_name == null || (length(v.auth_settings_v2.forward_proxy_custom_scheme_header_name) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.backup == null || (length(v.backup.name) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.backup == null || (v.backup.schedule.frequency_interval >= 0 && v.backup.schedule.frequency_interval <= 1000)
+      )
+    ])
+    error_message = "must be between 0 and 1000"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.backup == null || (contains(["Day", "Hour"], v.backup.schedule.frequency_unit))
+      )
+    ])
+    error_message = "must be one of: Day, Hour"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.backup == null || (v.backup.schedule.retention_period_days == null || (v.backup.schedule.retention_period_days >= 0 && v.backup.schedule.retention_period_days <= 9999999))
+      )
+    ])
+    error_message = "must be between 0 and 9999999"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.client_certificate_mode == null || (contains(["Optional", "OptionalInteractiveUser", "Required"], v.client_certificate_mode))
+      )
+    ])
+    error_message = "must be one of: Optional, OptionalInteractiveUser, Required"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.connection_string == null || alltrue([for item in v.connection_string : (length(item.name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.connection_string == null || alltrue([for item in v.connection_string : (contains(["ApiHub", "Custom", "DocDb", "EventHub", "MySql", "NotificationHub", "PostgreSQL", "RedisCache", "SQLAzure", "SQLServer", "ServiceBus"], item.type))])
+      )
+    ])
+    error_message = "must be one of: ApiHub, Custom, DocDb, EventHub, MySql, NotificationHub, PostgreSQL, RedisCache, SQLAzure, SQLServer, ServiceBus"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.logs == null || (v.logs.application_logs == null || (contains(["Error", "Information", "Off", "Verbose", "Warning"], v.logs.application_logs.file_system_level)))
+      )
+    ])
+    error_message = "must be one of: Error, Information, Off, Verbose, Warning"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.logs == null || (v.logs.application_logs == null || (v.logs.application_logs.azure_blob_storage == null || (contains(["Error", "Information", "Verbose", "Warning"], v.logs.application_logs.azure_blob_storage.level))))
+      )
+    ])
+    error_message = "must be one of: Error, Information, Verbose, Warning"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.logs == null || (v.logs.http_logs == null || (v.logs.http_logs.file_system == null || (v.logs.http_logs.file_system.retention_in_mb >= 25 && v.logs.http_logs.file_system.retention_in_mb <= 100)))
+      )
+    ])
+    error_message = "must be between 25 and 100"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.logs == null || (v.logs.http_logs == null || (v.logs.http_logs.file_system == null || (v.logs.http_logs.file_system.retention_in_days >= 0)))
+      )
+    ])
+    error_message = "must be at least 0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.logs == null || (v.logs.http_logs == null || (v.logs.http_logs.azure_blob_storage == null || (v.logs.http_logs.azure_blob_storage.retention_in_days == null || (v.logs.http_logs.azure_blob_storage.retention_in_days >= 0))))
+      )
+    ])
+    error_message = "must be at least 0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.application_stack == null || (v.site_config.application_stack.dotnet_version == null || (contains(["3.1", "5.0", "6.0", "7.0", "8.0", "9.0", "10.0"], v.site_config.application_stack.dotnet_version)))
+      )
+    ])
+    error_message = "must be one of: 3.1, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.application_stack == null || (v.site_config.application_stack.go_version == null || (contains(["1.19", "1.18"], v.site_config.application_stack.go_version)))
+      )
+    ])
+    error_message = "must be one of: 1.19, 1.18"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.application_stack == null || (v.site_config.application_stack.php_version == null || (contains(["7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5"], v.site_config.application_stack.php_version)))
+      )
+    ])
+    error_message = "must be one of: 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.application_stack == null || (v.site_config.application_stack.python_version == null || (contains(["3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14"], v.site_config.application_stack.python_version)))
+      )
+    ])
+    error_message = "must be one of: 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.application_stack == null || (v.site_config.application_stack.node_version == null || (contains(["12-lts", "14-lts", "16-lts", "18-lts", "20-lts", "22-lts", "24-lts"], v.site_config.application_stack.node_version)))
+      )
+    ])
+    error_message = "must be one of: 12-lts, 14-lts, 16-lts, 18-lts, 20-lts, 22-lts, 24-lts"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.application_stack == null || (v.site_config.application_stack.java_version == null || (contains(["8", "11", "17", "21", "25"], v.site_config.application_stack.java_version)))
+      )
+    ])
+    error_message = "must be one of: 8, 11, 17, 21, 25"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.application_stack == null || (v.site_config.application_stack.java_server == null || (contains(["JAVA", "TOMCAT", "JBOSSEAP"], v.site_config.application_stack.java_server)))
+      )
+    ])
+    error_message = "must be one of: JAVA, TOMCAT, JBOSSEAP"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.application_stack == null || (v.site_config.application_stack.docker_image_name == null || (length(v.site_config.application_stack.docker_image_name) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.application_stack == null || (v.site_config.application_stack.docker_registry_username == null || (length(v.site_config.application_stack.docker_registry_username) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.requests == null || (v.site_config.auto_heal_setting.trigger.requests.count >= 1)))
+      )
+    ])
+    error_message = "must be at least 1"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.status_code == null || alltrue([for item in v.site_config.auto_heal_setting.trigger.status_code : (item.count >= 1)])))
+      )
+    ])
+    error_message = "must be at least 1"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.status_code == null || alltrue([for item in v.site_config.auto_heal_setting.trigger.status_code : (item.path == null || (length(item.path) > 0))])))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.slow_request == null || (can(regex("^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$", v.site_config.auto_heal_setting.trigger.slow_request.time_taken)))))
+      )
+    ])
+    error_message = "[from appServiceValidate.TimeInterval: must match ^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.slow_request == null || (can(regex("^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$", v.site_config.auto_heal_setting.trigger.slow_request.interval)))))
+      )
+    ])
+    error_message = "[from appServiceValidate.TimeInterval: must match ^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.slow_request == null || (v.site_config.auto_heal_setting.trigger.slow_request.count >= 1)))
+      )
+    ])
+    error_message = "must be at least 1"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.slow_request_with_path == null || alltrue([for item in v.site_config.auto_heal_setting.trigger.slow_request_with_path : (can(regex("^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$", item.time_taken)))])))
+      )
+    ])
+    error_message = "[from appServiceValidate.TimeInterval: must match ^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.slow_request_with_path == null || alltrue([for item in v.site_config.auto_heal_setting.trigger.slow_request_with_path : (can(regex("^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$", item.interval)))])))
+      )
+    ])
+    error_message = "[from appServiceValidate.TimeInterval: must match ^([0-9][0-9]):([0-5][0-9]):([0-5][0-9])$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.slow_request_with_path == null || alltrue([for item in v.site_config.auto_heal_setting.trigger.slow_request_with_path : (item.count >= 1)])))
+      )
+    ])
+    error_message = "must be at least 1"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.trigger == null || (v.site_config.auto_heal_setting.trigger.slow_request_with_path == null || alltrue([for item in v.site_config.auto_heal_setting.trigger.slow_request_with_path : (item.path == null || (length(item.path) > 0))])))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.auto_heal_setting == null || (v.site_config.auto_heal_setting.action == null || (contains(["Recycle"], v.site_config.auto_heal_setting.action.action_type)))
+      )
+    ])
+    error_message = "must be one of: Recycle"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.container_registry_managed_identity_client_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.site_config.container_registry_managed_identity_client_id)))
+      )
+    ])
+    error_message = "must be a valid UUID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.ip_restriction == null || alltrue([for item in v.site_config.ip_restriction : (item.service_tag == null || (length(item.service_tag) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.ip_restriction == null || alltrue([for item in v.site_config.ip_restriction : (item.name == null || (length(item.name) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.ip_restriction == null || alltrue([for item in v.site_config.ip_restriction : (item.priority == null || (item.priority >= 1 && item.priority <= 2147483647))])
+      )
+    ])
+    error_message = "must be between 1 and 2147483647"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.ip_restriction == null || alltrue([for item in v.site_config.ip_restriction : (item.action == null || (contains(["Allow", "Deny"], item.action)))])
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.ip_restriction == null || alltrue([for item in v.site_config.ip_restriction : (item.headers == null || alltrue([for item in item.headers : (item.x_azure_fdid == null || (alltrue([for x in item.x_azure_fdid : can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", x))])))]))])
+      )
+    ])
+    error_message = "must be a valid UUID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.ip_restriction == null || alltrue([for item in v.site_config.ip_restriction : (item.headers == null || alltrue([for item in item.headers : (item.x_fd_health_probe == null || (alltrue([for x in item.x_fd_health_probe : contains(["1"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: 1"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.ip_restriction == null || alltrue([for item in v.site_config.ip_restriction : (item.description == null || (length(item.description) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.ip_restriction_default_action == null || (contains(["Allow", "Deny"], v.site_config.ip_restriction_default_action))
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.scm_ip_restriction == null || alltrue([for item in v.site_config.scm_ip_restriction : (item.service_tag == null || (length(item.service_tag) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.scm_ip_restriction == null || alltrue([for item in v.site_config.scm_ip_restriction : (item.name == null || (length(item.name) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.scm_ip_restriction == null || alltrue([for item in v.site_config.scm_ip_restriction : (item.priority == null || (item.priority >= 1 && item.priority <= 2147483647))])
+      )
+    ])
+    error_message = "must be between 1 and 2147483647"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.scm_ip_restriction == null || alltrue([for item in v.site_config.scm_ip_restriction : (item.action == null || (contains(["Allow", "Deny"], item.action)))])
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.scm_ip_restriction == null || alltrue([for item in v.site_config.scm_ip_restriction : (item.headers == null || alltrue([for item in item.headers : (item.x_azure_fdid == null || (alltrue([for x in item.x_azure_fdid : can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", x))])))]))])
+      )
+    ])
+    error_message = "must be a valid UUID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.scm_ip_restriction == null || alltrue([for item in v.site_config.scm_ip_restriction : (item.headers == null || alltrue([for item in item.headers : (item.x_fd_health_probe == null || (alltrue([for x in item.x_fd_health_probe : contains(["1"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: 1"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.scm_ip_restriction == null || alltrue([for item in v.site_config.scm_ip_restriction : (item.description == null || (length(item.description) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.scm_ip_restriction_default_action == null || (contains(["Allow", "Deny"], v.site_config.scm_ip_restriction_default_action))
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.load_balancing_mode == null || (contains(["LeastRequests", "WeightedRoundRobin", "LeastResponseTime", "WeightedTotalTraffic", "RequestHash", "PerSiteRoundRobin"], v.site_config.load_balancing_mode))
+      )
+    ])
+    error_message = "must be one of: LeastRequests, WeightedRoundRobin, LeastResponseTime, WeightedTotalTraffic, RequestHash, PerSiteRoundRobin"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.managed_pipeline_mode == null || (contains(["Classic", "Integrated"], v.site_config.managed_pipeline_mode))
+      )
+    ])
+    error_message = "must be one of: Classic, Integrated"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.remote_debugging_version == null || (contains(["VS2022"], v.site_config.remote_debugging_version))
+      )
+    ])
+    error_message = "must be one of: VS2022"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.ftps_state == null || (contains(["AllAllowed", "Disabled", "FtpsOnly"], v.site_config.ftps_state))
+      )
+    ])
+    error_message = "must be one of: AllAllowed, Disabled, FtpsOnly"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.health_check_eviction_time_in_min == null || (v.site_config.health_check_eviction_time_in_min >= 2 && v.site_config.health_check_eviction_time_in_min <= 10)
+      )
+    ])
+    error_message = "must be between 2 and 10"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.worker_count == null || (v.site_config.worker_count >= 1 && v.site_config.worker_count <= 100)
+      )
+    ])
+    error_message = "must be between 1 and 100"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.minimum_tls_version == null || (contains(["1.1", "1.3", "1.2", "1.0"], v.site_config.minimum_tls_version))
+      )
+    ])
+    error_message = "must be one of: 1.1, 1.3, 1.2, 1.0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.scm_minimum_tls_version == null || (contains(["1.1", "1.3", "1.2", "1.0"], v.site_config.scm_minimum_tls_version))
+      )
+    ])
+    error_message = "must be one of: 1.1, 1.3, 1.2, 1.0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.site_config.minimum_tls_cipher_suite == null || (contains(["TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_RSA_WITH_AES_128_CBC_SHA", "TLS_RSA_WITH_AES_128_CBC_SHA256", "TLS_RSA_WITH_AES_128_GCM_SHA256", "TLS_RSA_WITH_AES_256_CBC_SHA", "TLS_RSA_WITH_AES_256_CBC_SHA256", "TLS_RSA_WITH_AES_256_GCM_SHA384"], v.site_config.minimum_tls_cipher_suite))
+      )
+    ])
+    error_message = "must be one of: TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_CBC_SHA, TLS_RSA_WITH_AES_128_CBC_SHA256, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_256_GCM_SHA384"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.sticky_settings == null || (v.sticky_settings.app_setting_names == null || (alltrue([for x in v.sticky_settings.app_setting_names : length(x) > 0])))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.sticky_settings == null || (v.sticky_settings.connection_string_names == null || (alltrue([for x in v.sticky_settings.connection_string_names : length(x) > 0])))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.storage_account == null || alltrue([for item in v.storage_account : (length(item.name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.storage_account == null || alltrue([for item in v.storage_account : (contains(["AzureBlob", "AzureFiles"], item.type))])
+      )
+    ])
+    error_message = "must be one of: AzureBlob, AzureFiles"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.storage_account == null || alltrue([for item in v.storage_account : (length(item.account_name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.storage_account == null || alltrue([for item in v.storage_account : (length(item.share_name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.storage_account == null || alltrue([for item in v.storage_account : (length(item.access_key) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.zip_deploy_file == null || (length(v.zip_deploy_file) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.linux_web_apps : (
+        v.tags == null || (length(v.tags) <= 50)
+      )
+    ])
+    error_message = "[from tags.Validate: invalid when len(value) > 50]"
+  }
+  # Note: 40 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
